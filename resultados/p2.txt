@@ -15,7 +15,3 @@ Equivalencia, TV en una malla del disco contra TV con rho en D (mancha grande, 2
              100 px               0.0193                   0.0303
              200 px               0.0141                   0.0321
              400 px               0.0143                   0.0322
-
-real	7m22.166s
-user	6m50.089s
-sys	0m27.522s

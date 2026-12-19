@@ -1,21 +1,40 @@
 """
-Predicción P2 del capítulo V, medida sin error de discretización del disco.
+medir_p2.py — La predicción P2, medida sin errores de otra malla
+================================================================
 
-    python -m experimentos.medir_p2
+Cómo se corre
+-------------
+    python -m experimentos.medir_p2       # unos 3 minutos
 
-Resolver el modelo ESTÁNDAR en el disco y regresar con phi equivale a
-resolver en D un modelo con el campo rho = lambda |phi'| (ver
-RutaConforme.campo_rho). Así se puede calcular en la misma malla de píxeles
-que la ruta directa, y la diferencia entre las dos es pura no invariancia.
+La idea
+-------
+La predicción P2 del capítulo V dice que, en los modelos que no son
+invariantes, la ruta conforme resuelve otro problema, y que la diferencia
+crece donde el factor conforme cambia rápido (|∇ log ρ| grande).
+
+Resolver el modelo ESTÁNDAR en el disco y regresar con φ equivale a resolver
+en la región original un modelo con el campo ρ = λ|φ'| (ver
+RutaConforme.campo_rho). Así las dos versiones se calculan en la misma malla
+de píxeles, y la diferencia entre ellas es pura no invariancia.
 
 Para el armónico la diferencia es cero por construcción (el laplaciano no ve
-rho). Para TV y Perona–Malik se mide la diferencia y si se concentra donde
-|grad log rho| es grande.
+ρ). Para TV y Perona–Malik se mide la diferencia y si se concentra donde
+|∇ log ρ| es grande.
 
-También se comprueba la equivalencia. En la mancha grande, donde no hay
-aglomeración, TV resuelta en una malla cartesiana del disco cada vez más fina
-debe acercarse a TV con rho en la malla de píxeles.
+Al final se comprueba la equivalencia: en la mancha grande, donde no hay
+aglomeración, la TV resuelta en una malla del disco cada vez más fina debe
+acercarse a la TV con ρ.
+
+Dónde está en la tesis
+----------------------
+Cuadro VII.7 (sección VII.D), Cuadro VII.5 (equivalencia) y Figura VII.4.
+
+Qué produce
+-----------
+    resultados/p2_danos_pequenos.png   (la Figura VII.4, sin recortar)
+    y las tablas en pantalla
 """
+
 
 from __future__ import annotations
 
@@ -25,17 +44,20 @@ from scipy.stats import spearmanr
 from skimage import data, transform
 
 from inpainting import (RutaConforme, perona_malik, variacion_total_estacionaria)
+from experimentos.comunes import SALIDA, nombre_archivo, psnr
 from experimentos.demo_danos_pequenos import mascara as mascara_pequena
 from experimentos.comparar_rutas import mascaras as mascaras_256
 
-SALIDA = os.path.join(os.path.dirname(__file__), "..", "resultados")
-
-
-def psnr(u, ref, D):
-    return 10 * np.log10(1 / np.mean((u[D] - ref[D]) ** 2))
 
 
 def analizar(nombre, ref, D, tabla, figura=False):
+    """TV y Perona–Malik con y sin ρ en una máscara. Agrega filas a `tabla`.
+
+    Para cada modelo se guarda: PSNR directo, PSNR del disco, diferencia
+    media, diferencia media en el 10 % de píxeles con |∇ log ρ| más alto y en
+    el 50 % más bajo, y la correlación de Spearman entre diferencia y
+    |∇ log ρ|.
+    """
     dato = np.where(D, 0.0, ref)
     rc = RutaConforme(D)
     rho = rc.campo_rho()
@@ -88,7 +110,7 @@ def _figura(nombre, ref, D, rho, glr, res):
         if cm != "gray":
             fig.colorbar(h, ax=axi, fraction=0.046)
     fig.tight_layout()
-    fig.savefig(os.path.join(SALIDA, "p2_" + nombre.replace(" ", "_") + ".png"),
+    fig.savefig(os.path.join(SALIDA, "p2_" + nombre_archivo(nombre) + ".png"),
                 dpi=130)
 
 

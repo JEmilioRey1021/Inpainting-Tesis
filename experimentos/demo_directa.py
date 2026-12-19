@@ -1,11 +1,26 @@
 """
-Demostración de la ruta directa sobre una imagen real.
+demo_directa.py — Los cuatro modelos de la ruta directa sobre una foto
+======================================================================
 
-    python -m experimentos.demo_directa
+Cómo se corre
+-------------
+    python -m experimentos.demo_directa       # alrededor de un minuto
 
-Guarda resultados/demo_directa.png con el dato dañado y las cuatro
-reconstrucciones, y escribe el error y el tiempo de cada una.
+Qué hace
+--------
+Fue la primera prueba del trabajo. Raya el camarógrafo (512 × 512) con siete
+trazos a mano alzada y lo reconstruye con los cuatro modelos de la ruta
+directa: armónico, calor, Perona–Malik y variación total. Imprime el PSNR y
+el tiempo de cada uno.
+
+No produce ningún resultado de la tesis, pero es la forma más rápida de ver
+la ruta directa funcionando.
+
+Qué produce
+-----------
+    resultados/demo_directa.png
 """
+
 
 from __future__ import annotations
 
@@ -15,9 +30,8 @@ from skimage import data, draw
 from skimage.morphology import disk, dilation
 
 from inpainting import armonico, calor, perona_malik, variacion_total_estacionaria
+from experimentos.comunes import SALIDA, psnr
 
-SALIDA = os.path.join(os.path.dirname(__file__), "..", "resultados")
-os.makedirs(SALIDA, exist_ok=True)
 
 
 def mascara_trazos(forma, grosor=4, semilla=1):
@@ -31,11 +45,6 @@ def mascara_trazos(forma, grosor=4, semilla=1):
             rr, cc = draw.line(a[0], a[1], b[0], b[1])
             M[rr, cc] = True
     return dilation(M, disk(grosor))
-
-
-def psnr(u, ref, D):
-    mse = np.mean((u[D] - ref[D]) ** 2)
-    return 10 * np.log10(1.0 / mse)
 
 
 if __name__ == "__main__":

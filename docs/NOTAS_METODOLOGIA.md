@@ -1,5 +1,10 @@
 # Notas para el capítulo VI (Metodología)
 
+> **Nota.** Estas son las notas de trabajo que se escribieron mientras se
+> implementaba el código, como insumo para el capítulo VI. La versión final y
+> revisada de cada decisión está en el capítulo VI de la tesis. Se conservan
+> como registro de cómo se llegó a cada decisión.
+
 Decisiones tomadas en el código que el capítulo VI tiene que explicar y justificar.
 
 ## Ruta directa

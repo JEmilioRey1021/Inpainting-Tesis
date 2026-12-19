@@ -1,11 +1,28 @@
 """
-Verificación de la ruta conforme.
+verificar_conforme.py — Pruebas de la ruta conforme
+===================================================
 
-    python -m verificacion.verificar_conforme
+Cómo se corre
+-------------
+    python -m verificacion.verificar_conforme     # unos 3 minutos
 
-Cada prueba contrasta el código con un resultado conocido de los capítulos IV
-y V. Imprime tablas y guarda figuras en resultados/.
+Qué hace
+--------
+Cada prueba compara el código con un resultado conocido de los capítulos IV
+y V, y dice OK o FALLA.
+
+    1. El mapeo envía prevértices a vértices y φ invierte a ψ
+    2. Polígonos regulares, cuyo mapeo tiene fórmula exacta   (Cuadro VII.2)
+    3. Dirichlet en polígonos con solución exacta              (Cuadro VII.3)
+    4. Aglomeración en rectángulos: pendiente −π/2             (Cuadro VII.4)
+    5. Las dos rutas con un dato armónico exacto               (sección VII.B)
+    6. Equivalencia de la formulación con ρ                    (Cuadro VII.5)
+
+Dónde está en la tesis
+----------------------
+Cuadro VI.1 (lista de pruebas) y sección VII.B (resultados).
 """
+
 
 from __future__ import annotations
 
@@ -31,6 +48,7 @@ ESTRELLA = np.array([2 * np.exp(2j * np.pi * k / 10) * (1 if k % 2 == 0 else 0.5
 
 # ----------------------------------------------------------------------
 def prueba_mapeo():
+    """En una L y en una estrella, ψ(w_k) debe ser z_k y ψ(φ(z)) debe ser z."""
     encabezado("1. El mapeo envía prevértices a vértices y phi invierte a psi")
     ok = True
     for nombre, z, c in [("forma de L", L_FORMA, 0.5 + 0.5j),
@@ -55,6 +73,10 @@ def prueba_mapeo():
 
 # ----------------------------------------------------------------------
 def prueba_dirichlet_poligono():
+    """Ruta conforme con dato e^x cos y en un cuadrado y en una L.
+
+    Compara la cuadratura graduada con nodos equiespaciados: con nodos
+    equiespaciados el error se estanca por aliasing (subsección VI.C.3)."""
     encabezado("3. Problema de Dirichlet en polígonos con solución exacta e^x cos y")
     exacta = lambda z: np.real(np.exp(z))
     ok = True
@@ -99,6 +121,8 @@ def prueba_dirichlet_poligono():
 
 # ----------------------------------------------------------------------
 def prueba_aglomeracion():
+    """Separación mínima de prevértices en rectángulos de razón de aspecto L.
+    Debe decaer como e^{−πL/2} (Observación IV.61, Figura IV.5)."""
     encabezado("4. Aglomeración en rectángulos de razón de aspecto L")
     print(f"   {'L':>4} {'separación mínima':>18} {'8 e^(-pi L/2)':>15} "
           f"{'|psi(w_k)-z_k|':>15} {'tiempo':>8}")
@@ -130,6 +154,8 @@ def malla_imagen(N=256):
 
 
 def prueba_mascara_exacta():
+    """Una máscara de píxeles con dato armónico exacto: las dos rutas deben
+    reproducirlo, salvo errores numéricos."""
     encabezado("5. Máscara de píxeles con dato armónico exacto. Las dos rutas")
     x, y, D = malla_imagen()
     u_ex = np.exp((x - 128) / 80) * np.cos((y - 128) / 80)
@@ -154,6 +180,8 @@ def prueba_mascara_exacta():
 
 # ----------------------------------------------------------------------
 def prueba_invariancia():
+    """TV en mallas del disco cada vez más finas contra TV con ρ en los
+    píxeles. La primera debe acercarse a la segunda (equivalencia)."""
     encabezado("6. Modelos no lineales. Formulación con rho contra malla del disco")
     from skimage import data, transform
     img = transform.resize(data.camera().astype(float) / 255, (256, 256),
@@ -185,6 +213,8 @@ def prueba_invariancia():
 
 
 def prueba_poligonos_regulares():
+    """Para el n-ágono regular el mapeo es ψ(w) = C w ₂F₁(2/n, 1/n; 1+1/n; wⁿ).
+    Se compara el código con esa fórmula exacta."""
     encabezado("2. Polígonos regulares, cuyo mapeo tiene forma cerrada")
     # Para el n-ágono regular, por simetría las prevértices son las raíces
     # n-ésimas de la unidad, y la fórmula de SC se integra en términos de la

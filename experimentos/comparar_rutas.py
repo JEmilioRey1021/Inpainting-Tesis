@@ -1,21 +1,32 @@
 """
-Primera comparación entre la ruta directa y la ruta conforme.
+comparar_rutas.py — Primera comparación entre las dos rutas
+===========================================================
 
-    python -m experimentos.comparar_rutas
+Cómo se corre
+-------------
+    python -m experimentos.comparar_rutas     # unos 2 minutos
 
-Sobre la foto del camarógrafo (256 x 256) y cuatro máscaras:
-    mancha        una región irregular redondeada
-    tres manchas  tres regiones separadas (tres mapeos)
-    raya L=8      un rectángulo de 6 x 48 píxeles
-    raya L=16     un rectángulo de 6 x 96 píxeles (aglomeración extrema)
+Qué hace
+--------
+Fue la primera comparación del trabajo, antes del banco de pruebas. Sobre el
+camarógrafo (256 × 256) y cuatro máscaras,
+    mancha        una región irregular grande (la "mancha grande" de la tesis)
+    tres manchas  tres regiones separadas, es decir, tres mapeos
+    raya L=8      un rectángulo de 6 × 48 píxeles
+    raya L=16     un rectángulo de 6 × 96 píxeles (aglomeración extrema)
+mide, en el modelo armónico, el PSNR de cada ruta, su diferencia y el costo
+de las dos etapas. Para Perona–Malik y TV compara la ruta directa con el
+modelo estándar en una malla del disco y mide si la diferencia se concentra
+donde |ψ''/ψ'| es grande (predicción P2).
 
-Mide, para el modelo armónico, el PSNR de cada ruta, la diferencia entre
-ellas, el costo de la etapa por máscara (factorización o mapeo) y el de la
-etapa por dato, y el número de datos k* a partir del cual la ruta conforme
-sería más barata. Para PM y TV compara la ruta directa con el modelo estándar
-en el disco y mide si la diferencia se concentra donde |psi''/psi'| es grande
-(predicción P2 del capítulo V).
+La mancha grande y la raya L=8 se reutilizan en medir_p2.py. Las cifras de
+la tesis salen del banco y de medir_p2, no de aquí.
+
+Qué produce
+-----------
+    resultados/comparacion_mancha.png
 """
+
 
 from __future__ import annotations
 
@@ -26,13 +37,13 @@ from skimage import data, transform
 
 from inpainting import (RutaConforme, SolverArmonico, perona_malik,
                         variacion_total_estacionaria)
+from experimentos.comunes import SALIDA, psnr
 
-SALIDA = os.path.join(os.path.dirname(__file__), "..", "resultados")
-os.makedirs(SALIDA, exist_ok=True)
 N = 256
 
 
 def mascaras():
+    """Las cuatro máscaras de 256 × 256, en un diccionario nombre -> máscara."""
     y, x = np.mgrid[0:N, 0:N].astype(float)
 
     def mancha(cx, cy, r0, a, k, fase=0):
@@ -46,10 +57,6 @@ def mascaras():
         "raya L=8": (np.abs(x - 128) < 24) & (np.abs(y - 140) < 3),
         "raya L=16": (np.abs(x - 128) < 48) & (np.abs(y - 140) < 3),
     }
-
-
-def psnr(u, ref, D):
-    return 10 * np.log10(1 / np.mean((u[D] - ref[D]) ** 2))
 
 
 def log_derivada(c):

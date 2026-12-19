@@ -1,21 +1,29 @@
 """
-Cuadros por imagen del anexo C a partir de resultados/banco.csv.
+tabla_anexo.py — Los cuadros por imagen del anexo C
+===================================================
 
-    python -m experimentos.tabla_anexo
+Cómo se corre
+-------------
+    python -m experimentos.tabla_anexo                       # usa datos_tesis/banco.csv
+    python -m experimentos.tabla_anexo resultados/banco.csv  # otra corrida
 
-Escribe resultados/anexo_banco.tex, con un cuadro por imagen, listo para
-copiar en el anexo C de la tesis.
+Qué hace
+--------
+Lee un banco.csv y escribe resultados/anexo_banco.tex con un cuadro de LaTeX
+por imagen, listo para pegar en el anexo C. No calcula nada nuevo.
 """
 
 from __future__ import annotations
 
 import csv
 import os
+import sys
 
-SALIDA = os.path.join(os.path.dirname(__file__), "..", "resultados")
+from experimentos.comunes import DATOS_TESIS, SALIDA, nombre_archivo
 
 
 def fila(r):
+    """Una fila del cuadro: máscara, píxeles, PSNR y diferencias, sin mapeo."""
     if r["familia"] == "rayas":
         nombre = f"Raya, $L={r['parametro']}$"
     else:
@@ -28,8 +36,8 @@ def fila(r):
             f"{r['comp_directa']} de {total} \\\\")
 
 
-def main():
-    ruta = os.path.join(SALIDA, "banco.csv")
+def main(ruta=None):
+    ruta = ruta or os.path.join(DATOS_TESIS, "banco.csv")
     try:
         with open(ruta, encoding="utf-8") as f:
             filas = list(csv.DictReader(f))
@@ -40,13 +48,11 @@ def main():
     imagenes = list(dict.fromkeys(r["imagen"] for r in filas))
     partes = []
     for img in imagenes:
-        etiqueta = (img.replace("á", "a").replace("é", "e").replace("ó", "o")
-                    .replace("í", "i").replace("ú", "u"))
         partes.append("\n".join([
             r"\begin{table}[ht]",
             r"  \centering",
             rf"  \caption{{Banco de pruebas, imagen {img}.}}",
-            rf"  \label{{tab:anexo-{etiqueta}}}",
+            rf"  \label{{tab:anexo-{nombre_archivo(img)}}}",
             r"  \small",
             r"  \begin{tabular}{@{}lrccccccc@{}}",
             r"    \toprule",
@@ -66,4 +72,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

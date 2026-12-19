@@ -1,11 +1,30 @@
 """
-Las dos rutas con daños realistas, manchas pequeñas y rayones cortos.
+demo_danos_pequenos.py — Las dos rutas con daños realistas
+==========================================================
 
-    python -m experimentos.demo_danos_pequenos
+Cómo se corre
+-------------
+    python -m experimentos.demo_danos_pequenos      # menos de un minuto
 
-Es el régimen en que el inpainting por EDP tiene sentido. Guarda
-resultados/demo_danos_pequenos.png.
+Qué hace
+--------
+Sobre el camarógrafo a resolución completa (512 × 512) pone cinco manchas
+pequeñas y tres rayones cortos, que es el tipo de daño en el que el
+inpainting por EDP tiene sentido, y compara:
+    - el armónico por las dos rutas,
+    - la variación total directa y la estándar del disco,
+    - Perona–Malik directo.
+
+Dónde está en la tesis
+----------------------
+Figura VII.2 (sección VII.C). El rayón de arriba a la izquierda se amplía en
+la Figura VII.4, que hace medir_p2.py.
+
+Qué produce
+-----------
+    resultados/demo_danos_pequenos.png
 """
+
 
 from __future__ import annotations
 
@@ -16,11 +35,12 @@ from skimage.morphology import disk, dilation
 
 from inpainting import (RutaConforme, SolverArmonico, perona_malik,
                         variacion_total_estacionaria)
+from experimentos.comunes import SALIDA, psnr
 
-SALIDA = os.path.join(os.path.dirname(__file__), "..", "resultados")
 
 
 def mascara(forma):
+    """Cinco manchas elípticas (radio 4 a 8 px) y tres rayones de unos 4 px."""
     M = np.zeros(forma, bool)
     # manchas pequeñas, de radio 4 a 8 píxeles
     for (f, c, r) in [(120, 250, 7), (200, 330, 5), (290, 220, 8), (150, 380, 4),
@@ -34,10 +54,6 @@ def mascara(forma):
         rr, cc = draw.line(f0, c0, f1, c1)
         T[rr, cc] = True
     return M | dilation(T, disk(2))
-
-
-def psnr(u, ref, D):
-    return 10 * np.log10(1 / np.mean((u[D] - ref[D]) ** 2))
 
 
 if __name__ == "__main__":

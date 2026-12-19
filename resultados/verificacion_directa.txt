@@ -39,9 +39,9 @@
 ========================================================================
 5. Una rampa lineal es estacionaria para Perona–Malik y TV
 ========================================================================
-   Perona–Malik   partiendo de la rampa, max cambio = 3.6e-15
-   TV (flujo)     partiendo de la rampa, max cambio = 1.2e-15
-   Perona–Malik   partiendo de una constante,  error final = 1.3e-15
+   Perona–Malik   partiendo de la rampa, max cambio = 3.5e-15
+   TV (flujo)     partiendo de la rampa, max cambio = 1.3e-15
+   Perona–Malik   partiendo de una constante,  error final = 8.3e-16
    TV estac.      partiendo de una constante,  error final = 1.5e-05
    OK
 
@@ -49,7 +49,7 @@
 6. Escalón vertical. TV lo conserva y el armónico lo difumina
 ========================================================================
    armónico      error medio = 0.195   error max = 0.478
-   Perona–Malik  error medio = 0.176   error max = 0.524
+   Perona–Malik  error medio = 0.176   error max = 0.529
    TV            error medio = 0.009   error max = 0.133
    OK
 
@@ -57,9 +57,10 @@
 7. Amortización de la ruta directa (imagen de 512 x 512)
 ========================================================================
    píxeles en la máscara      23650
-   factorización (una vez)       62.03 ms
-   resolución por dato            7.11 ms (mediana de 10)
+   factorización (una vez)       57.04 ms
+   resolución por dato            9.26 ms (mediana de 10)
 
 ========================================================================
 Resumen: 7 de 7 pruebas OK
 ========================================================================
+

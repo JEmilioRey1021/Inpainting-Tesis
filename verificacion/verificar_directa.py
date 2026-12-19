@@ -1,13 +1,34 @@
 """
-Verificación de la ruta directa.
+verificar_directa.py — Pruebas de la ruta directa
+=================================================
 
-Cada prueba compara el código con algo que se sabe de antemano por la teoría
-de los capítulos IV y V. Ejecutar desde la carpeta del proyecto con
+Cómo se corre
+-------------
+    python -m verificacion.verificar_directa      # menos de un minuto
 
-    python -m verificacion.verificar_directa
+Qué hace
+--------
+Cada prueba compara el código con algo que se sabe de antemano por la
+teoría, y dice OK o FALLA. Si todas dan OK, la ruta directa hace lo que la
+tesis dice que hace.
 
-Imprime una tabla por prueba y guarda las figuras en resultados/.
+    1. La matriz A es simétrica y definida positiva       (VI.A.1)
+    2. El armónico converge con orden 2                   (Cuadro VII.1)
+    3. Principio del máximo discreto                      (Observación IV.14)
+    4. El calor tiende al armónico cuando T crece          (Proposición IV.36)
+    5. Una rampa es estacionaria para Perona–Malik y TV
+    6. Escalón: TV lo conserva y el armónico no           (Figura VII.1)
+    7. Amortización: factorizar una vez, resolver muchas  (sección V.G)
+
+Dónde está en la tesis
+----------------------
+Cuadro VI.1 (lista de pruebas) y sección VII.A (resultados).
+
+Qué produce
+-----------
+    resultados/verificacion_escalon.png   (Figura VII.1)
 """
+
 
 from __future__ import annotations
 
@@ -36,6 +57,8 @@ def encabezado(texto):
 
 # ----------------------------------------------------------------------
 def prueba_simetria():
+    """Simetría y positividad de A en una elipse. Garantiza que la
+    factorización y el método de Newton del resto del código son seguros."""
     encabezado("1. La matriz A es simétrica y definida positiva")
     X, Y, h = malla_cuadrado(40)
     D = X**2 + 0.5 * Y**2 < 0.6
@@ -50,6 +73,10 @@ def prueba_simetria():
 
 # ----------------------------------------------------------------------
 def prueba_convergencia():
+    """Orden de convergencia con una solución exacta, e^x cos y, que es armónica.
+
+    Si la discretización es de segundo orden, el error debe dividirse entre 4
+    cada vez que h se divide entre 2."""
     encabezado("2. Orden de convergencia del armónico (solución exacta e^x cos y)")
     exacta = lambda x, y: np.exp(x) * np.cos(y)
     print(f"   {'N':>5} {'h':>9} {'error max':>12} {'orden':>7}")
@@ -75,6 +102,8 @@ def prueba_convergencia():
 
 # ----------------------------------------------------------------------
 def prueba_maximo():
+    """Con dato al azar, la solución en D debe quedar entre el mínimo y el máximo
+    del dato en el borde discreto (principio del máximo)."""
     encabezado("3. Principio del máximo discreto con dato aleatorio")
     rng = np.random.default_rng(0)
     X, Y, h = malla_cuadrado(100)
@@ -96,6 +125,8 @@ def prueba_maximo():
 
 # ----------------------------------------------------------------------
 def prueba_calor():
+    """La ecuación del calor debe acercarse a la solución armónica cuando T crece,
+    con decaimiento exponencial."""
     encabezado("4. El calor converge al armónico cuando T crece")
     X, Y, h = malla_cuadrado(80)
     D = X**2 + Y**2 < 0.5
@@ -126,6 +157,9 @@ def prueba_calor():
 
 # ----------------------------------------------------------------------
 def prueba_rampa():
+    """Una función lineal tiene gradiente constante, así que es solución de
+    cualquier modelo en forma de divergencia. Partiendo de ella no debe
+    moverse, y partiendo de una constante, se debe llegar a ella."""
     encabezado("5. Una rampa lineal es estacionaria para Perona–Malik y TV")
     X, Y, h = malla_cuadrado(60)
     D = (X - 0.1)**2 + Y**2 < 0.4
@@ -154,6 +188,8 @@ def prueba_rampa():
 
 # ----------------------------------------------------------------------
 def prueba_escalon():
+    """Un borde recto que cruza la máscara. La variación total debe conservarlo
+    y el armónico difuminarlo (Ejemplos IV.38 y IV.45, en versión discreta)."""
     encabezado("6. Escalón vertical. TV lo conserva y el armónico lo difumina")
     N = 64
     X, Y, h = malla_cuadrado(N)
@@ -190,6 +226,8 @@ def _figura_escalon(escalon, D, u_arm, u_pm, u_tv):
 
 # ----------------------------------------------------------------------
 def prueba_amortizacion():
+    """Mide cuánto cuesta factorizar una vez y cuánto cada dato nuevo, en una
+    imagen de 512 x 512. No es una prueba de exactitud, siempre da OK."""
     encabezado("7. Amortización de la ruta directa (imagen de 512 x 512)")
     from skimage import data
     img = data.camera().astype(float) / 255

@@ -1,20 +1,16 @@
 
 Máscara: mancha
     N   píx D | factoriz.  dato dir |    mapeo dato conf | vértices PSNR dir PSNR conf
-  128     838 |     2.4ms    0.31ms |    1.33s     2.2ms |       17    12.40     12.32
-  256    3361 |     7.3ms    1.22ms |    3.34s     9.8ms |       27    11.93     11.94
-  512   13441 |    39.3ms    4.70ms |    8.46s    37.5ms |       39    11.67     11.72
- 1024   53785 |   272.0ms   28.97ms |   27.18s   283.9ms |       63    11.74     11.71
-exponentes p (tiempo ~ píxeles^p): factorización 1.15, dato directa 1.08, mapeo 0.72, dato conforme 1.15
+  128     838 |     1.8ms    0.32ms |    1.04s     2.1ms |       17    12.40     12.32
+  256    3361 |     5.7ms    1.13ms |    2.77s     8.6ms |       27    11.93     11.94
+  512   13441 |    32.4ms    4.73ms |    7.08s    38.9ms |       39    11.67     11.72
+ 1024   53785 |   225.4ms   26.97ms |   24.93s   284.3ms |       63    11.74     11.71
+exponentes p (tiempo ~ píxeles^p): factorización 1.17, dato directa 1.06, mapeo 0.75, dato conforme 1.17
 
 Máscara: raya
     N   píx D | factoriz.  dato dir |    mapeo dato conf | vértices PSNR dir PSNR conf
-  128     155 |     0.8ms    0.13ms |    0.62s     3.1ms |        4    20.93     20.47
-  256     610 |     1.9ms    0.35ms |    1.49s    10.2ms |        4    20.32     20.10
-  512    2460 |     8.5ms    1.10ms |    4.76s    41.0ms |        4    20.31     20.21
- 1024   10045 |    31.9ms    4.98ms |   15.08s   145.5ms |        4    20.47     20.42
-exponentes p (tiempo ~ píxeles^p): factorización 0.91, dato directa 0.87, mapeo 0.77, dato conforme 0.93
-
-real	1m6.439s
-user	1m4.634s
-sys	0m1.169s
+  128     155 |     0.7ms    0.10ms |    0.43s     2.5ms |        4    20.93     20.47
+  256     610 |     1.4ms    0.32ms |    1.12s     8.2ms |        4    20.32     20.10
+  512    2460 |     4.3ms    1.08ms |    3.58s    41.7ms |        4    20.31     20.21
+ 1024   10045 |    27.3ms    3.45ms |   12.27s   120.7ms |        4    20.47     20.42
+exponentes p (tiempo ~ píxeles^p): factorización 0.88, dato directa 0.86, mapeo 0.81, dato conforme 0.95
